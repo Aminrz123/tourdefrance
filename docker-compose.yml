@@ -30,7 +30,8 @@ services:
         condition: service_healthy
 
   frontend:
-    build: ./frontend
+    build:
+      context: https://github.com/Aminrz123/test24Frontend.git
     ports:
       - "80:80"
     depends_on:
