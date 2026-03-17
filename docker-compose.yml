@@ -31,7 +31,7 @@ services:
 
   frontend:
     build:
-      context: https://github.com/Aminrz123/test24Frontend.git
+      context: ../test24Frontend
     ports:
       - "80:80"
     depends_on:
