@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Eksamens Talepapir — Tour de France</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      line-height: 1.7;
+    }
+
+    /* ── Sidebar nav ── */
+    #sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 260px;
+      height: 100vh;
+      background: #161b27;
+      border-right: 1px solid #2d3748;
+      overflow-y: auto;
+      padding: 20px 0;
+      z-index: 100;
+    }
+
+    #sidebar h2 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #718096;
+      padding: 0 20px 12px;
+      border-bottom: 1px solid #2d3748;
+      margin-bottom: 12px;
+    }
+
+    #sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      color: #a0aec0;
+      text-decoration: none;
+      font-size: 0.85rem;
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+    }
+
+    #sidebar a:hover,
+    #sidebar a.active {
+      background: #1a2035;
+      color: #e2e8f0;
+      border-left-color: #f6c90e;
+    }
+
+    #sidebar a .badge {
+      margin-left: auto;
+      background: #2d3748;
+      color: #718096;
+      font-size: 0.7rem;
+      padding: 1px 7px;
+      border-radius: 20px;
+    }
+
+    /* ── Main content ── */
+    main {
+      margin-left: 260px;
+      padding: 40px 50px;
+      max-width: 960px;
+    }
+
+    /* ── Header ── */
+    .hero {
+      background: linear-gradient(135deg, #1a2035, #0f1117);
+      border: 1px solid #2d3748;
+      border-radius: 12px;
+      padding: 36px 40px;
+      margin-bottom: 40px;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #f6c90e;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: #718096;
+      font-size: 0.95rem;
+    }
+
+    .timer-strip {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .timer-chip {
+      background: #0f1117;
+      border: 1px solid #2d3748;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      color: #a0aec0;
+    }
+
+    .timer-chip strong {
+      display: block;
+      font-size: 1.1rem;
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+
+    /* ── Sections ── */
+    section {
+      margin-bottom: 50px;
+      scroll-margin-top: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #2d3748;
+    }
+
+    .section-number {
+      background: #f6c90e;
+      color: #0f1117;
+      font-weight: 800;
+      font-size: 0.8rem;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-header h2 {
+      font-size: 1.3rem;
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+
+    .time-tag {
+      margin-left: auto;
+      background: #1a2035;
+      border: 1px solid #2d3748;
+      color: #718096;
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    /* ── Speech blocks ── */
+    .speech {
+      background: #1a2035;
+      border-left: 4px solid #f6c90e;
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      margin: 16px 0;
+      font-style: italic;
+      color: #cbd5e0;
+      font-size: 0.95rem;
+    }
+
+    .speech strong {
+      font-style: normal;
+      color: #f6c90e;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    /* ── Tips ── */
+    .tip {
+      background: #0d1f12;
+      border: 1px solid #276749;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-size: 0.87rem;
+      color: #9ae6b4;
+    }
+
+    .tip::before {
+      content: "💡 TIP: ";
+      font-weight: 700;
+    }
+
+    .warn {
+      background: #1a1400;
+      border: 1px solid #975a16;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-size: 0.87rem;
+      color: #fbd38d;
+    }
+
+    .warn::before {
+      content: "⚠️ HUSK: ";
+      font-weight: 700;
+    }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: #0d1117;
+      border: 1px solid #2d3748;
+      border-radius: 8px;
+      margin: 14px 0;
+      overflow: hidden;
+    }
+
+    .code-block .code-header {
+      background: #161b27;
+      padding: 8px 16px;
+      font-size: 0.75rem;
+      color: #718096;
+      border-bottom: 1px solid #2d3748;
+      font-family: monospace;
+    }
+
+    .code-block pre {
+      padding: 18px;
+      overflow-x: auto;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    /* Syntax colors */
+    .kw { color: #c792ea; }
+    .an { color: #82aaff; }
+    .st { color: #c3e88d; }
+    .cm { color: #546e7a; font-style: italic; }
+    .nm { color: #f78c6c; }
+    .fn { color: #82aaff; }
+    .tp { color: #ffcb6b; }
+
+    /* ── Diagram ── */
+    .diagram {
+      background: #0d1117;
+      border: 1px solid #2d3748;
+      border-radius: 8px;
+      padding: 24px;
+      margin: 14px 0;
+      font-family: monospace;
+      font-size: 0.82rem;
+      color: #a0aec0;
+      overflow-x: auto;
+    }
+
+    /* ── Jersey cards ── */
+    .jersey-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .jersey-card {
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid transparent;
+    }
+
+    .jersey-card.yellow { background: #1a1700; border-color: #d69e2e; }
+    .jersey-card.white  { background: #141520; border-color: #4a5568; }
+    .jersey-card.green  { background: #0d1f12; border-color: #276749; }
+    .jersey-card.red    { background: #1a0d0d; border-color: #9b2c2c; }
+
+    .jersey-card h4 {
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+
+    .jersey-card.yellow h4 { color: #f6e05e; }
+    .jersey-card.white  h4 { color: #e2e8f0; }
+    .jersey-card.green  h4 { color: #68d391; }
+    .jersey-card.red    h4 { color: #fc8181; }
+
+    .jersey-card p {
+      font-size: 0.78rem;
+      color: #718096;
+    }
+
+    /* ── Table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background: #161b27;
+      color: #718096;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #2d3748;
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #1a2035;
+      color: #cbd5e0;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    td .yes { color: #68d391; font-weight: 600; }
+    td .no  { color: #fc8181; }
+
+    /* ── Progress bar ── */
+    .timeline {
+      display: flex;
+      margin: 20px 0;
+      border-radius: 8px;
+      overflow: hidden;
+      height: 36px;
+    }
+
+    .tl-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #0f1117;
+      cursor: default;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      #sidebar { display: none; }
+      main { margin-left: 0; padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════ SIDEBAR ════════════════ -->
+<nav id="sidebar">
+  <h2>Talepapir — 30 min</h2>
+  <a href="#intro">🎬 Åbning</a>
+  <a href="#projekt">🏗️ Projektets røde tråd</a>
+  <a href="#entiteter">📦 Klasser & Entiteter</a>
+  <a href="#jpa">🗄️ JPA & Database</a>
+  <a href="#relations">🔗 Relationer</a>
+  <a href="#streams">🌊 Streams & Lambda</a>
+  <a href="#rest">🌐 Spring REST API</a>
+  <a href="#http">📡 HTTP Roundtrip</a>
+  <a href="#frontend">🖥️ Frontend & Fetch</a>
+  <a href="#async">⚡ Async JavaScript</a>
+  <a href="#dom">🖱️ DOM & XSS</a>
+  <a href="#xss">🔒 Sikkerhed</a>
+  <a href="#junit">🧪 JUnit & Mockito</a>
+  <a href="#dto">📋 DTO'er</a>
+  <a href="#afslutning">🏁 Afslutning</a>
+</nav>
+
+<!-- ════════════════ MAIN ════════════════ -->
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Tour de France — Eksamens Talepapir</h1>
+    <p>Programmering 2 · 3. semester KEA · Forår 2022 · 30 minutters eksamen</p>
+    <div class="timer-strip">
+      <div class="timer-chip"><strong>0–3 min</strong>Åbning & overblik</div>
+      <div class="timer-chip"><strong>3–8 min</strong>Backend entiteter & JPA</div>
+      <div class="timer-chip"><strong>8–13 min</strong>REST API & Streams</div>
+      <div class="timer-chip"><strong>13–18 min</strong>HTTP & Frontend</div>
+      <div class="timer-chip"><strong>18–24 min</strong>JavaScript async & DOM</div>
+      <div class="timer-chip"><strong>24–28 min</strong>Tests & DTO'er</div>
+      <div class="timer-chip"><strong>28–30 min</strong>Afrunding</div>
+    </div>
+
+    <!-- Tidslinje -->
+    <div class="timeline" style="margin-top:20px;">
+      <div class="tl-seg" style="width:10%;background:#f6c90e;">Åbning</div>
+      <div class="tl-seg" style="width:17%;background:#ed8936;">JPA</div>
+      <div class="tl-seg" style="width:17%;background:#48bb78;">REST</div>
+      <div class="tl-seg" style="width:17%;background:#4299e1;">HTTP</div>
+      <div class="tl-seg" style="width:20%;background:#9f7aea;">JS</div>
+      <div class="tl-seg" style="width:13%;background:#f687b3;">Tests</div>
+      <div class="tl-seg" style="width:6%;background:#718096;color:#e2e8f0;">Afsl.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 1 — ÅBNING
+  ══════════════════════════════════════ -->
+  <section id="intro">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <h2>Åbning — Præsentation af projektet</h2>
+      <span class="time-tag">⏱ 0–3 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Jeg har lavet en full stack Tour de France applikation, som tager udgangspunkt i det danske løb i 2022.
+      Backend er bygget med Spring Boot og MySQL, og frontend er en separat HTML og JavaScript applikation.
+      Projektet løser alle tre opgaver: databasemodellen med hold og ryttere, et REST API til CRUD-operationer,
+      og frontend-sider til at se og redigere data."
+    </div>
+
+    <div class="speech">
+      <strong>Den røde tråd — beskriv arkitekturen:</strong>
+      "Den røde tråd i projektet er lagdelt arkitektur. Data lever i MySQL-databasen, Hibernate mapper det til
+      Java-objekter via JPA, Service-laget indeholder al business logic, Controller-laget eksponerer et REST API,
+      og JavaScript-frontenden kommunikerer med det API via fetch."
+    </div>
+
+    <div class="diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│  BROWSER (HTML/CSS/JavaScript)                                   │
+│  fetch() → JSON over HTTP                                        │
+└────────────────────┬────────────────────────────────────────────┘
+                     │ HTTP Request
+┌────────────────────▼────────────────────────────────────────────┐
+│  SPRING BOOT BACKEND                                             │
+│  ┌──────────────┐  ┌───────────────┐  ┌──────────────────────┐  │
+│  │  Controller  │→ │    Service    │→ │     Repository       │  │
+│  │ @RestController  │ Business Logic │  │   JpaRepository      │  │
+│  └──────────────┘  └───────────────┘  └──────────┬───────────┘  │
+└──────────────────────────────────────────────────┼──────────────┘
+                                                   │ SQL / JPA
+┌──────────────────────────────────────────────────▼──────────────┐
+│  MySQL DATABASE                                                  │
+│  team-tabel  ←──── riders-tabel (team_id som fremmenøgle)        │
+└─────────────────────────────────────────────────────────────────┘
+    </div>
+
+    <div class="tip">Peg på diagrammet mens du forklarer det. Det viser at du forstår den samlede arkitektur og ikke bare enkeltdele.</div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 2 — PROJEKTETS RØDE TRÅD
+  ══════════════════════════════════════ -->
+  <section id="projekt">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <h2>Projektets røde tråd — hvad løser det?</h2>
+      <span class="time-tag">⏱ 2–4 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Projektet handler om at holde styr på cykelryttere og hold efter de tre danske etaper.
+      Hver rytter har en samlet tid i sekunder, bjergpoint og spurtpoint — og ud fra de data
+      beregnes de fire trøjevindere automatisk."
+    </div>
+
+    <div class="jersey-grid">
+      <div class="jersey-card yellow">
+        <h4>🟡 Gul trøje</h4>
+        <p>Hurtigste samlet tid — <code>findAllByOrderByTotalTimeSecondsAsc()</code></p>
+      </div>
+      <div class="jersey-card white">
+        <h4>⚪ Hvid trøje</h4>
+        <p>Hurtigste rytter UNDER 26 år — <code>findByAgeLessThan(26)</code></p>
+      </div>
+      <div class="jersey-card green">
+        <h4>🟢 Grøn trøje</h4>
+        <p>Flest spurtpoint — <code>findAllByOrderBySprintPointsDesc()</code></p>
+      </div>
+      <div class="jersey-card red">
+        <h4>🔴 Prikket trøje</h4>
+        <p>Flest bjergpoint — <code>findAllByOrderByMountainPointsDesc()</code></p>
+      </div>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Holdkonkurrencen beregnes ved at summere de 5 hurtigste rytteres tid fra hvert hold.
+      Det er en klassisk stream-operation: sortér ryttere, tag de første 5, sum tiderne."
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 3 — KLASSER & ENTITETER
+  ══════════════════════════════════════ -->
+  <section id="entiteter">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <h2>Klasser, Objekter, Constructors, Getters & Setters</h2>
+      <span class="time-tag">⏱ 3–5 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Mine entiteter er helt almindelige Java-klasser — POJOs. Jeg viser min Rider-klasse,
+      som har felter, en constructor, getters og setters."
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">Rider.java — entitet</div>
+      <pre>
+<span class="an">@Entity</span>
+<span class="an">@Table</span>(name = <span class="st">"rider"</span>)
+<span class="kw">public class</span> <span class="tp">Rider</span> {
+
+    <span class="an">@Id</span>
+    <span class="an">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="kw">private</span> <span class="tp">Long</span> id;
+
+    <span class="an">@Column</span>(nullable = <span class="kw">false</span>)
+    <span class="kw">private</span> <span class="tp">String</span> name;
+
+    <span class="kw">private int</span> age;
+    <span class="kw">private</span> <span class="tp">String</span> nationality;
+
+    <span class="an">@Column</span>(name = <span class="st">"total_time_seconds"</span>)
+    <span class="kw">private int</span> totalTimeSeconds;
+
+    <span class="kw">private int</span> mountainPoints;
+    <span class="kw">private int</span> sprintPoints;
+
+    <span class="cm">// No-args constructor kræves af JPA/Hibernate</span>
+    <span class="kw">public</span> <span class="fn">Rider</span>() {}
+
+    <span class="cm">// All-args constructor til test og seed-data</span>
+    <span class="kw">public</span> <span class="fn">Rider</span>(<span class="tp">String</span> name, <span class="kw">int</span> age, <span class="tp">String</span> nationality,
+                 <span class="kw">int</span> totalTimeSeconds, <span class="kw">int</span> mountainPoints,
+                 <span class="kw">int</span> sprintPoints, <span class="tp">Team</span> team) { ... }
+
+    <span class="cm">// Konverterer sekunder til HH:MM:SS — eksempel: 14560 → "04:02:40"</span>
+    <span class="kw">public</span> <span class="tp">String</span> <span class="fn">getFormattedTime</span>() {
+        <span class="kw">int</span> hours   = totalTimeSeconds / 3600;
+        <span class="kw">int</span> minutes = (totalTimeSeconds % 3600) / 60;
+        <span class="kw">int</span> seconds = totalTimeSeconds % 60;
+        <span class="kw">return</span> <span class="tp">String</span>.<span class="fn">format</span>(<span class="st">"%02d:%02d:%02d"</span>, hours, minutes, seconds);
+    }
+
+    <span class="cm">// Getters & setters...</span>
+}
+      </pre>
+    </div>
+
+    <div class="speech">
+      <strong>Forventede spørgsmål — "Hvorfor no-args constructor?"</strong>
+      "JPA bruger reflection til at instantiere objekter og sætte felter. Hibernate har brug for
+      en no-args constructor, fordi den kalder <code>new Rider()</code> og derefter bruger setters
+      til at udfylde data fra databasen."
+    </div>
+
+    <div class="warn">@GeneratedValue(strategy = IDENTITY) = MySQL auto_increment. Spring bestemmer ikke ID'et — databasen gør.</div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 4 — JPA & DATABASE
+  ══════════════════════════════════════ -->
+  <section id="jpa">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <h2>Hvad er JPA — og Hibernate?</h2>
+      <span class="time-tag">⏱ 5–7 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "JPA er en specifikation — det er en kontrakt defineret af Java EE for, hvordan
+      Java-objekter mappes til databasetabeller. Hibernate er implementationen, som Spring Boot
+      bruger som standard. Så JPA er interfacet, Hibernate er motoren under."
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">application.properties — databasekonfiguration</div>
+      <pre>
+spring.datasource.url=jdbc:mysql://localhost:3306/tourdefrance
+spring.datasource.username=Tour
+
+<span class="cm"># update = Hibernate opretter/ændrer tabeller ud fra entiteterne</span>
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.database-platform=org.hibernate.dialect.MySQL8Dialect
+      </pre>
+    </div>
+
+    <div class="speech">
+      <strong>Forventede spørgsmål — "Hvad gør ddl-auto=update?"</strong>
+      "Det betyder at Hibernate sammenligner mine entiteter med den eksisterende database-schema
+      og ændrer det automatisk — tilføjer kolonner, opretter tabeller. Jeg bruger ikke 'create'
+      fordi det ville slette al data ved hver opstart."
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">RiderRepository.java — custom query methods</div>
+      <pre>
+<span class="kw">public interface</span> <span class="tp">RiderRepository</span> <span class="kw">extends</span> <span class="tp">JpaRepository</span>&lt;<span class="tp">Rider</span>, <span class="tp">Long</span>&gt; {
+
+    <span class="cm">// Spring Data genererer SQL ud fra metodenavn:</span>
+    <span class="cm">// SELECT * FROM rider WHERE team_id = ?</span>
+    <span class="tp">List</span>&lt;<span class="tp">Rider</span>&gt; <span class="fn">findByTeamId</span>(<span class="tp">Long</span> teamId);
+
+    <span class="cm">// SELECT * FROM rider ORDER BY total_time_seconds ASC</span>
+    <span class="tp">List</span>&lt;<span class="tp">Rider</span>&gt; <span class="fn">findAllByOrderByTotalTimeSecondsAsc</span>();
+
+    <span class="cm">// SELECT * FROM rider WHERE age &lt; ? ORDER BY total_time_seconds ASC</span>
+    <span class="tp">List</span>&lt;<span class="tp">Rider</span>&gt; <span class="fn">findByAgeLessThanOrderByTotalTimeSecondsAsc</span>(<span class="kw">int</span> age);
+
+    <span class="tp">List</span>&lt;<span class="tp">Rider</span>&gt; <span class="fn">findAllByOrderBySprintPointsDesc</span>();
+    <span class="tp">List</span>&lt;<span class="tp">Rider</span>&gt; <span class="fn">findAllByOrderByMountainPointsDesc</span>();
+}
+      </pre>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Spring Data JPA's store trick er at generere SQL automatisk ud fra metodenavnet.
+      Jeg behøver ikke skrive SQL — jeg navngiver bare metoden rigtigt, og Spring oversætter
+      det til en SQL-forespørgsel."
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 5 — RELATIONER
+  ══════════════════════════════════════ -->
+  <section id="relations">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <h2>JPA Entity Relationships — One-to-Many / Many-to-One</h2>
+      <span class="time-tag">⏱ 7–9 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Jeg har en bidirektionel relation mellem Team og Rider. Et hold har mange ryttere,
+      og en rytter tilhører ét hold. I databasen er det én tabel: <code>rider</code> har
+      en <code>team_id</code> fremmenøgle."
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">Team.java — One-to-Many siden</div>
+      <pre>
+<span class="an">@OneToMany</span>(
+    mappedBy = <span class="st">"team"</span>,          <span class="cm">// Rider.team ejer relationen</span>
+    cascade = CascadeType.ALL,  <span class="cm">// Slet ryttere hvis holdet slettes</span>
+    fetch = FetchType.LAZY      <span class="cm">// Hent kun ryttere når de bruges</span>
+)
+<span class="an">@JsonIgnoreProperties</span>(<span class="st">"team"</span>)  <span class="cm">// Undgå circular reference i JSON</span>
+<span class="kw">private</span> <span class="tp">List</span>&lt;<span class="tp">Rider</span>&gt; riders = <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;();
+      </pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">Rider.java — Many-to-One siden</div>
+      <pre>
+<span class="an">@ManyToOne</span>(fetch = FetchType.EAGER) <span class="cm">// Hent altid teamet med rytteren</span>
+<span class="an">@JoinColumn</span>(name = <span class="st">"team_id"</span>)      <span class="cm">// Fremmenøgle kolonnen i rider-tabellen</span>
+<span class="an">@JsonIgnoreProperties</span>(<span class="st">"riders"</span>)   <span class="cm">// Undgå circular reference i JSON</span>
+<span class="kw">private</span> <span class="tp">Team</span> team;
+      </pre>
+    </div>
+
+    <div class="diagram">
+  TEAM-tabel                    RIDER-tabel
+  ┌──────────────┐              ┌──────────────────────────────┐
+  │ id  │ name   │              │ id │ name      │ team_id (FK) │
+  ├─────┼────────┤              ├────┼───────────┼─────────────┤
+  │  1  │ Jumbo  │ ◄────────── │  1 │ Vingegaard│      1       │
+  │  2  │ UAE    │ ◄────────── │  2 │ van Aert  │      1       │
+  └─────┴────────┘              │  3 │ Pogacar   │      2       │
+                                └────┴───────────┴─────────────┘
+
+  mappedBy = "team" → Rider.team styrer relationen i DB (team_id kolonnen)
+    </div>
+
+    <div class="speech">
+      <strong>Forventet spørgsmål — "Hvad er LAZY vs EAGER?"</strong>
+      "LAZY betyder at Hibernate ikke henter riders fra databasen, før man kalder
+      <code>team.getRiders()</code>. Det sparer en SQL-forespørgsel. EAGER henter med det samme.
+      Jeg bruger LAZY på team → riders fordi jeg ikke altid har brug for alle ryttere,
+      men EAGER på rider → team fordi jeg næsten altid vil vide hvem rytteren spiller for."
+    </div>
+
+    <div class="speech">
+      <strong>Forventet spørgsmål — "Hvad er @JsonIgnoreProperties?"</strong>
+      "Team har en liste af Riders. Rider har en reference til Team. Uden håndtering ville
+      Jackson serialisere Team → Riders → Team → Riders i uendelighed og smide en
+      StackOverflowError. <code>@JsonIgnoreProperties</code> bryder cirklen ved at sige:
+      'når du serialiserer et Rider-objekt, ignorer team's riders-felt'."
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 6 — STREAMS & LAMBDA
+  ══════════════════════════════════════ -->
+  <section id="streams">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <h2>Streams & Lambda Expressions</h2>
+      <span class="time-tag">⏱ 9–11 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Streams er en måde at behandle collections funktionelt i Java. I stedet for
+      for-løkker kæder jeg operationer. Jeg bruger det bl.a. i holdstillingen."
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">RiderService.java — holdkonkurrencen med streams</div>
+      <pre>
+<span class="kw">long</span> totalTime = riders.<span class="fn">stream</span>()
+    .<span class="fn">sorted</span>(Comparator.<span class="fn">comparingInt</span>(Rider::getTotalTimeSeconds)) <span class="cm">// sorter</span>
+    .<span class="fn">limit</span>(5)                  <span class="cm">// tag kun de 5 hurtigste</span>
+    .<span class="fn">mapToLong</span>(Rider::getTotalTimeSeconds) <span class="cm">// konverter til long-stream</span>
+    .<span class="fn">sum</span>();                     <span class="cm">// summer</span>
+
+<span class="cm">// Sorter holdlisten efter samlet tid (laveste = bedste)</span>
+standings.<span class="fn">sort</span>(Comparator.<span class="fn">comparingLong</span>(e -> (<span class="kw">long</span>) e.<span class="fn">get</span>(<span class="st">"totalTimeSeconds"</span>)));
+      </pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">RiderService.java — trøjevindere med streams</div>
+      <pre>
+<span class="cm">// Hvid trøje: hurtigste rytter UNDER 26 år</span>
+<span class="tp">List</span>&lt;<span class="tp">Rider</span>&gt; youngByTime = riderRepository
+    .<span class="fn">findByAgeLessThanOrderByTotalTimeSecondsAsc</span>(26);
+
+<span class="kw">if</span> (!youngByTime.<span class="fn">isEmpty</span>())
+    jerseys.<span class="fn">put</span>(<span class="st">"white"</span>, youngByTime.<span class="fn">get</span>(0));
+
+<span class="cm">// Alternativt med stream:</span>
+riders.<span class="fn">stream</span>()
+    .<span class="fn">filter</span>(r -> r.<span class="fn">getAge</span>() &lt; 26)
+    .<span class="fn">min</span>(Comparator.<span class="fn">comparingInt</span>(Rider::getTotalTimeSeconds))
+    .<span class="fn">ifPresent</span>(r -> jerseys.<span class="fn">put</span>(<span class="st">"white"</span>, r));
+      </pre>
+    </div>
+
+    <div class="tip">Brug metode-referencer (Rider::getTotalTimeSeconds) fremfor lambda (r -> r.getTotalTimeSeconds()) — det ser mere professionelt ud og betyder det samme.</div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 7 — SPRING REST API
+  ══════════════════════════════════════ -->
+  <section id="rest">
+    <div class="section-header">
+      <div class="section-number">7</div>
+      <h2>Spring REST — @RestController & CRUD</h2>
+      <span class="time-tag">⏱ 11–13 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Mit REST API er bygget med Spring MVC. <code>@RestController</code> kombinerer
+      <code>@Controller</code> og <code>@ResponseBody</code> — det betyder at alt hvad
+      jeg returnerer automatisk serialiseres til JSON via Jackson."
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">RiderController.java — CRUD endpoints</div>
+      <pre>
+<span class="an">@RestController</span>
+<span class="an">@RequestMapping</span>(<span class="st">"/api/riders"</span>)
+<span class="an">@CrossOrigin</span>(origins = <span class="st">"*"</span>)  <span class="cm">// Tillader requests fra frontend på anden port</span>
+<span class="kw">public class</span> <span class="tp">RiderController</span> {
+
+    <span class="an">@Autowired</span>
+    <span class="kw">private</span> <span class="tp">RiderService</span> riderService;
+
+    <span class="cm">// GET /api/riders          → alle ryttere</span>
+    <span class="cm">// GET /api/riders?teamId=1 → kun ryttere fra hold 1</span>
+    <span class="an">@GetMapping</span>
+    <span class="kw">public</span> <span class="tp">List</span>&lt;<span class="tp">Rider</span>&gt; <span class="fn">getRiders</span>(
+            <span class="an">@RequestParam</span>(required = <span class="kw">false</span>) <span class="tp">Long</span> teamId) {
+        <span class="kw">if</span> (teamId != <span class="kw">null</span>)
+            <span class="kw">return</span> riderService.<span class="fn">getRidersByTeam</span>(teamId);
+        <span class="kw">return</span> riderService.<span class="fn">getAllRiders</span>();
+    }
+
+    <span class="cm">// POST /api/riders?teamId=1  — body: JSON med rytterdata</span>
+    <span class="an">@PostMapping</span>
+    <span class="kw">public</span> <span class="tp">Rider</span> <span class="fn">createRider</span>(<span class="an">@RequestBody</span> <span class="tp">Rider</span> rider,
+                              <span class="an">@RequestParam</span> <span class="tp">Long</span> teamId) {
+        <span class="kw">return</span> riderService.<span class="fn">createRider</span>(rider, teamId);
+    }
+
+    <span class="cm">// PUT /api/riders/1  — opdater rytter</span>
+    <span class="an">@PutMapping</span>(<span class="st">"/{id}"</span>)
+    <span class="kw">public</span> <span class="tp">Rider</span> <span class="fn">updateRider</span>(<span class="an">@PathVariable</span> <span class="tp">Long</span> id,
+                              <span class="an">@RequestBody</span> <span class="tp">Rider</span> rider,
+                              <span class="an">@RequestParam</span>(required = <span class="kw">false</span>) <span class="tp">Long</span> teamId) {
+        <span class="kw">return</span> riderService.<span class="fn">updateRider</span>(id, rider, teamId);
+    }
+
+    <span class="cm">// DELETE /api/riders/1</span>
+    <span class="an">@DeleteMapping</span>(<span class="st">"/{id}"</span>)
+    <span class="kw">public</span> <span class="tp">ResponseEntity</span>&lt;<span class="tp">Void</span>&gt; <span class="fn">deleteRider</span>(<span class="an">@PathVariable</span> <span class="tp">Long</span> id) {
+        riderService.<span class="fn">deleteRider</span>(id);
+        <span class="kw">return</span> ResponseEntity.<span class="fn">noContent</span>().<span class="fn">build</span>(); <span class="cm">// HTTP 204</span>
+    }
+
+    <span class="cm">// GET /api/riders/jerseys → { yellow: {...}, white: {...}, ... }</span>
+    <span class="an">@GetMapping</span>(<span class="st">"/jerseys"</span>)
+    <span class="kw">public</span> <span class="tp">Map</span>&lt;<span class="tp">String</span>, <span class="tp">Rider</span>&gt; <span class="fn">getJerseyWinners</span>() {
+        <span class="kw">return</span> riderService.<span class="fn">getJerseyWinners</span>();
+    }
+
+    <span class="cm">// GET /api/riders/standings/teams</span>
+    <span class="an">@GetMapping</span>(<span class="st">"/standings/teams"</span>)
+    <span class="kw">public</span> <span class="tp">List</span>&lt;<span class="tp">Map</span>&lt;<span class="tp">String</span>, <span class="tp">Object</span>&gt;&gt; <span class="fn">getTeamStandings</span>() {
+        <span class="kw">return</span> riderService.<span class="fn">getTeamStandings</span>();
+    }
+}
+      </pre>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>HTTP Metode</th><th>URL</th><th>Handling</th><th>HTTP Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>GET</td><td>/api/riders</td><td>Alle ryttere</td><td>200 OK</td></tr>
+        <tr><td>GET</td><td>/api/riders?teamId=1</td><td>Ryttere fra hold</td><td>200 OK</td></tr>
+        <tr><td>GET</td><td>/api/riders/1</td><td>Én rytter</td><td>200 / 404</td></tr>
+        <tr><td>POST</td><td>/api/riders?teamId=1</td><td>Opret rytter</td><td>200 OK</td></tr>
+        <tr><td>PUT</td><td>/api/riders/1</td><td>Opdater rytter</td><td>200 OK</td></tr>
+        <tr><td>DELETE</td><td>/api/riders/1</td><td>Slet rytter</td><td>204 No Content</td></tr>
+        <tr><td>GET</td><td>/api/riders/jerseys</td><td>4 trøjevindere</td><td>200 OK</td></tr>
+        <tr><td>GET</td><td>/api/riders/standings/teams</td><td>Holdstilling</td><td>200 OK</td></tr>
+      </tbody>
+    </table>
+
+    <div class="speech">
+      <strong>Om Postman:</strong>
+      "Jeg testede mit API med Postman undervejs. Det er særligt nyttigt fordi jeg kan sende
+      POST og PUT requests med JSON body, og se præcis hvad API'et returnerer — uafhængigt af frontend."
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 8 — HTTP ROUNDTRIP
+  ══════════════════════════════════════ -->
+  <section id="http">
+    <div class="section-header">
+      <div class="section-number">8</div>
+      <h2>HTTP Request Roundtrip — Browser → Server → Browser</h2>
+      <span class="time-tag">⏱ 13–15 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Lad mig gennemgå hvad der præcist sker, når min frontend kalder API'et for at hente alle ryttere."
+    </div>
+
+    <div class="diagram">
+BROWSER                          SPRING BOOT (port 8080)              MySQL
+   │                                      │                              │
+   │  GET /api/riders                     │                              │
+   │  Host: localhost:8080                │                              │
+   │  Accept: application/json            │                              │
+   │─────────────────────────────────────►│                              │
+   │                                      │  SELECT * FROM rider         │
+   │                                      │  LEFT JOIN team ON ...       │
+   │                                      │─────────────────────────────►│
+   │                                      │◄─────────────────────────────│
+   │                                      │  (ResultSet → List&lt;Rider&gt;)   │
+   │  HTTP/1.1 200 OK                     │                              │
+   │  Content-Type: application/json      │                              │
+   │  [{"id":1,"name":"Vingegaard",       │                              │
+   │    "age":25,"totalTimeSeconds":14560,│                              │
+   │    "team":{"id":1,"name":"Jumbo"}}]  │                              │
+   │◄─────────────────────────────────────│                              │
+   │                                      │                              │
+   │  JavaScript parser JSON              │                              │
+   │  → opdaterer DOM                     │                              │
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "JSON er det format der sendes over HTTP. Spring Boot bruger Jackson-biblioteket til
+      automatisk at konvertere mine Java-objekter til JSON og tilbage igen.
+      <code>@RequestBody</code> på POST/PUT giver Jackson besked på at deserialisere
+      JSON-body'en til et Java-objekt."
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">Eksempel — JSON der sendes og modtages</div>
+      <pre>
+<span class="cm">// POST /api/riders?teamId=1 — hvad frontenden sender:</span>
+{
+  "name": "Jonas Vingegaard",
+  "age": 25,
+  "nationality": "Denmark",
+  "totalTimeSeconds": 14560,
+  "mountainPoints": 3,
+  "sprintPoints": 20
+}
+
+<span class="cm">// Svar fra API (200 OK) — Spring tilføjer id og team:</span>
+{
+  "id": 1,
+  "name": "Jonas Vingegaard",
+  "age": 25,
+  "nationality": "Denmark",
+  "totalTimeSeconds": 14560,
+  "formattedTime": "04:02:40",
+  "mountainPoints": 3,
+  "sprintPoints": 20,
+  "team": {
+    "id": 1,
+    "name": "Jumbo-Visma",
+    "country": "Netherlands"
+  }
+}
+      </pre>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 9 — FRONTEND & FETCH
+  ══════════════════════════════════════ -->
+  <section id="frontend">
+    <div class="section-header">
+      <div class="section-number">9</div>
+      <h2>Frontend — HTML, CSS & Fetch til CRUD</h2>
+      <span class="time-tag">⏱ 15–17 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Min frontend er en separat HTML/JavaScript applikation. Den kommunikerer med backend
+      via fetch. Jeg viser CRUD-funktionerne:"
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">riders.js — CRUD med fetch</div>
+      <pre>
+<span class="kw">const</span> API = <span class="st">"http://localhost:8080/api"</span>;
+
+<span class="cm">// READ — hent alle ryttere</span>
+<span class="kw">async function</span> <span class="fn">fetchRiders</span>() {
+    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">`${API}/riders`</span>);
+    <span class="kw">if</span> (!res.ok) <span class="kw">throw new</span> <span class="tp">Error</span>(<span class="st">`HTTP ${res.status}`</span>);
+    <span class="kw">return await</span> res.<span class="fn">json</span>();
+}
+
+<span class="cm">// CREATE — opret rytter</span>
+<span class="kw">async function</span> <span class="fn">createRider</span>(rider, teamId) {
+    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">`${API}/riders?teamId=${teamId}`</span>, {
+        method: <span class="st">"POST"</span>,
+        headers: { <span class="st">"Content-Type"</span>: <span class="st">"application/json"</span> },
+        body: JSON.<span class="fn">stringify</span>(rider)
+    });
+    <span class="kw">if</span> (!res.ok) <span class="kw">throw new</span> <span class="tp">Error</span>(<span class="st">"Kunne ikke oprette rytter"</span>);
+    <span class="kw">return await</span> res.<span class="fn">json</span>();
+}
+
+<span class="cm">// UPDATE — opdater rytter</span>
+<span class="kw">async function</span> <span class="fn">updateRider</span>(id, rider) {
+    <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">`${API}/riders/${id}`</span>, {
+        method: <span class="st">"PUT"</span>,
+        headers: { <span class="st">"Content-Type"</span>: <span class="st">"application/json"</span> },
+        body: JSON.<span class="fn">stringify</span>(rider)
+    });
+}
+
+<span class="cm">// DELETE — slet rytter</span>
+<span class="kw">async function</span> <span class="fn">deleteRider</span>(id) {
+    <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">`${API}/riders/${id}`</span>, { method: <span class="st">"DELETE"</span> });
+}
+      </pre>
+    </div>
+
+    <div class="tip">Bemærk at jeg tjekker <code>res.ok</code> eksplicit. fetch() kaster IKKE en fejl ved HTTP 404 eller 500 — kun ved netværksfejl. Uden den check ville man tro at alt gik godt, selvom serveren returnerede en fejl.</div>
+
+    <div class="code-block">
+      <div class="code-header">String literals (template literals) i JavaScript</div>
+      <pre>
+<span class="kw">const</span> riderId = 5;
+<span class="kw">const</span> teamId  = 2;
+
+<span class="cm">// Gammel stil:</span>
+<span class="fn">fetch</span>(<span class="st">"/api/riders/" + riderId + "?teamId=" + teamId</span>);
+
+<span class="cm">// Template literal — backtick, ${...} interpolation:</span>
+<span class="fn">fetch</span>(<span class="st">`/api/riders/${riderId}?teamId=${teamId}`</span>);
+      </pre>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 10 — ASYNC JAVASCRIPT
+  ══════════════════════════════════════ -->
+  <section id="async">
+    <div class="section-header">
+      <div class="section-number">10</div>
+      <h2>Synchronous vs. Asynchronous — Callbacks & Promises</h2>
+      <span class="time-tag">⏱ 17–20 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Et af de vigtigste koncepter i JavaScript er forskel på synkron og asynkron kode.
+      HTTP-kald er asynkrone — browseren kan ikke bare stoppe og vente på svar,
+      den skal fortsætte med at køre og håndtere input."
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">Synkron vs. Asynkron</div>
+      <pre>
+<span class="cm">// SYNKRON — køres linje for linje, blokerer tråden:</span>
+<span class="kw">const</span> data = <span class="fn">hentData</span>();   <span class="cm">// Ville fryse browseren i 2 sekunder</span>
+console.<span class="fn">log</span>(data);
+
+<span class="cm">// ASYNKRON med callback (gammel stil):</span>
+<span class="fn">fetch</span>(<span class="st">"/api/riders"</span>)
+    .<span class="fn">then</span>(res => res.<span class="fn">json</span>())        <span class="cm">// Callback: parse JSON</span>
+    .<span class="fn">then</span>(data => <span class="fn">render</span>(data))     <span class="cm">// Callback: vis data</span>
+    .<span class="fn">catch</span>(err => console.<span class="fn">error</span>(err)); <span class="cm">// Fejlhåndtering</span>
+
+<span class="cm">// ASYNKRON med async/await (moderne, læsbar):</span>
+<span class="kw">async function</span> <span class="fn">loadRiders</span>() {
+    <span class="kw">try</span> {
+        <span class="kw">const</span> res  = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="st">"/api/riders"</span>); <span class="cm">// Vent på HTTP-svar</span>
+        <span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();           <span class="cm">// Vent på JSON-parsing</span>
+        <span class="fn">render</span>(data);
+    } <span class="kw">catch</span> (err) {
+        <span class="fn">showError</span>(err.message);
+    }
+}
+      </pre>
+    </div>
+
+    <div class="speech">
+      <strong>Forventet spørgsmål — "Hvad er et Promise?"</strong>
+      "Et Promise er et objekt der repræsenterer en fremtidig værdi. fetch() returnerer
+      et Promise — ikke data, men et løfte om at data kommer. Promises har tre tilstande:
+      pending (afventer), fulfilled (lykkedes) og rejected (fejlede).
+      <code>async/await</code> er syntaktisk sukker — under motorhjelmen er det stadig Promises."
+    </div>
+
+    <div class="diagram">
+Promise livscyklus:
+
+  fetch("/api/riders")
+        │
+        ▼
+  ┌──────────────┐
+  │   PENDING    │  ← Venter på HTTP-svar
+  └──────┬───────┘
+         │
+    ┌────┴────┐
+    ▼         ▼
+┌────────┐  ┌──────────┐
+│FULFILLED│  │ REJECTED │
+│ .then() │  │ .catch() │
+└────────┘  └──────────┘
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 11 — DOM & FUNKTIONEL JS
+  ══════════════════════════════════════ -->
+  <section id="dom">
+    <div class="section-header">
+      <div class="section-number">11</div>
+      <h2>DOM Manipulation & Funktionel JS (map, filter, reduce)</h2>
+      <span class="time-tag">⏱ 20–22 min</span>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">DOM manipulation — vis rytterliste</div>
+      <pre>
+<span class="kw">function</span> <span class="fn">renderRiders</span>(riders) {
+    <span class="kw">const</span> tbody = document.<span class="fn">getElementById</span>(<span class="st">"riderTable"</span>);
+    tbody.innerHTML = <span class="st">""</span>;  <span class="cm">// Ryd eksisterende indhold</span>
+
+    riders.<span class="fn">forEach</span>(rider => {
+        <span class="kw">const</span> row = document.<span class="fn">createElement</span>(<span class="st">"tr"</span>);
+
+        <span class="cm">// textContent beskytter mod XSS — se sektion 12</span>
+        row.innerHTML = <span class="st">`
+            &lt;td&gt;${rider.name}&lt;/td&gt;
+            &lt;td&gt;${rider.age}&lt;/td&gt;
+            &lt;td&gt;${rider.team.name}&lt;/td&gt;
+            &lt;td&gt;${rider.formattedTime}&lt;/td&gt;
+            &lt;td&gt;
+                &lt;button onclick="editRider(${rider.id})"&gt;Rediger&lt;/button&gt;
+                &lt;button onclick="deleteRider(${rider.id})"&gt;Slet&lt;/button&gt;
+            &lt;/td&gt;
+        `</span>;
+        tbody.<span class="fn">appendChild</span>(row);
+    });
+}
+      </pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">Funktionel JavaScript — map, filter, reduce, join</div>
+      <pre>
+<span class="cm">// MAP — transformer hvert element</span>
+<span class="kw">const</span> navne = riders.<span class="fn">map</span>(r => r.name);
+<span class="cm">// ["Vingegaard", "van Aert", "Pogacar"]</span>
+
+<span class="cm">// FILTER — kun ryttere under 26</span>
+<span class="kw">const</span> unge = riders.<span class="fn">filter</span>(r => r.age &lt; 26);
+
+<span class="cm">// REDUCE — summer alle sekunder</span>
+<span class="kw">const</span> samletTid = riders.<span class="fn">reduce</span>((sum, r) => sum + r.totalTimeSeconds, 0);
+
+<span class="cm">// KOMBINERET — byg HTML-streng til dropdown</span>
+<span class="kw">const</span> options = teams
+    .<span class="fn">map</span>(t => <span class="st">`&lt;option value="${t.id}"&gt;${t.name}&lt;/option&gt;`</span>)
+    .<span class="fn">join</span>(<span class="st">""</span>);
+
+document.<span class="fn">getElementById</span>(<span class="st">"teamSelect"</span>).innerHTML = options;
+      </pre>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 12 — XSS SIKKERHED
+  ══════════════════════════════════════ -->
+  <section id="xss">
+    <div class="section-header">
+      <div class="section-number">12</div>
+      <h2>Beskyttelse mod XSS (Cross-Site Scripting)</h2>
+      <span class="time-tag">⏱ 22–23 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "XSS er en sikkerhedssårbarhed hvor angribere injekterer JavaScript via bruger-input.
+      Hvis en rytter hedder <code>&lt;script&gt;alert('hack')&lt;/script&gt;</code> og jeg bruger
+      innerHTML, ville det blive eksekveret i brugerens browser."
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">XSS — sårbar vs. sikker kode</div>
+      <pre>
+<span class="cm">// ❌ SÅRBAR — innerHTML eksekverer scripts:</span>
+element.innerHTML = brugerNavn;
+<span class="cm">// Hvis brugerNavn = "&lt;script&gt;stealCookies()&lt;/script&gt;"</span>
+<span class="cm">// → scriptet køres!</span>
+
+<span class="cm">// ✅ SIKKER — textContent escaper HTML-tegn:</span>
+element.textContent = brugerNavn;
+<span class="cm">// Viser literal tekst: &lt;script&gt;stealCookies()&lt;/script&gt;</span>
+
+<span class="cm">// Alternativt — escape funktionen:</span>
+<span class="kw">function</span> <span class="fn">escapeHtml</span>(str) {
+    <span class="kw">return</span> str
+        .<span class="fn">replace</span>(/&amp;/g, <span class="st">"&amp;amp;"</span>)
+        .<span class="fn">replace</span>(/&lt;/g, <span class="st">"&amp;lt;"</span>)
+        .<span class="fn">replace</span>(/&gt;/g, <span class="st">"&amp;gt;"</span>)
+        .<span class="fn">replace</span>(/"/g, <span class="st">"&amp;quot;"</span>);
+}
+      </pre>
+    </div>
+
+    <div class="tip">Tommelfingerregel: brug <code>textContent</code> til at vise bruger-data. Brug <code>innerHTML</code> kun til HTML du selv har skrevet og kontrollerer.</div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 13 — JUNIT & MOCKITO
+  ══════════════════════════════════════ -->
+  <section id="junit">
+    <div class="section-header">
+      <div class="section-number">13</div>
+      <h2>JUnit Tests & Mockito</h2>
+      <span class="time-tag">⏱ 23–27 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Jeg har unit tests af min RiderService med JUnit 5 og Mockito. Unit tests tester
+      én metode ad gangen i isolation — ingen rigtig database, ingen rigtig HTTP. Det
+      gør testene hurtige og pålidelige."
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">RiderServiceTest.java — setup og gul trøje test</div>
+      <pre>
+<span class="an">@ExtendWith</span>(MockitoExtension.class)
+<span class="kw">public class</span> <span class="tp">RiderServiceTest</span> {
+
+    <span class="an">@Mock</span>
+    <span class="kw">private</span> <span class="tp">RiderRepository</span> riderRepository;  <span class="cm">// Ingen rigtig database</span>
+
+    <span class="an">@Mock</span>
+    <span class="kw">private</span> <span class="tp">TeamRepository</span> teamRepository;
+
+    <span class="an">@InjectMocks</span>
+    <span class="kw">private</span> <span class="tp">RiderService</span> riderService;  <span class="cm">// Injekter mockene i servicen</span>
+
+    <span class="kw">private</span> <span class="tp">Team</span> team;
+    <span class="kw">private</span> <span class="tp">Rider</span> rider1, rider2, rider3;
+
+    <span class="an">@BeforeEach</span>
+    <span class="kw">void</span> <span class="fn">setUp</span>() {
+        team = <span class="kw">new</span> <span class="tp">Team</span>(<span class="st">"Jumbo-Visma"</span>, <span class="st">"Netherlands"</span>);
+
+        rider1 = <span class="kw">new</span> <span class="tp">Rider</span>(<span class="st">"Jonas Vingegaard"</span>, 25, <span class="st">"Denmark"</span>,  14560, 3, 20, team);
+        rider2 = <span class="kw">new</span> <span class="tp">Rider</span>(<span class="st">"Wout van Aert"</span>,   27, <span class="st">"Belgium"</span>,  14580, 2, 50, team);
+        rider3 = <span class="kw">new</span> <span class="tp">Rider</span>(<span class="st">"Tadej Pogacar"</span>,   23, <span class="st">"Slovenia"</span>, 14555, 4, 30, team);
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">getJerseyWinners_yellowJerseyIsFastestRider</span>() {
+        <span class="cm">// ARRANGE — fortæl mocken hvad den skal returnere</span>
+        when(riderRepository.<span class="fn">findAllByOrderByTotalTimeSecondsAsc</span>())
+            .<span class="fn">thenReturn</span>(Arrays.<span class="fn">asList</span>(rider3, rider1, rider2)); <span class="cm">// rider3 hurtigst</span>
+        when(riderRepository.<span class="fn">findByAgeLessThanOrderByTotalTimeSecondsAsc</span>(26))
+            .<span class="fn">thenReturn</span>(Arrays.<span class="fn">asList</span>(rider3, rider1));
+        when(riderRepository.<span class="fn">findAllByOrderBySprintPointsDesc</span>())
+            .<span class="fn">thenReturn</span>(Arrays.<span class="fn">asList</span>(rider2, rider3, rider1));
+        when(riderRepository.<span class="fn">findAllByOrderByMountainPointsDesc</span>())
+            .<span class="fn">thenReturn</span>(Arrays.<span class="fn">asList</span>(rider3, rider1, rider2));
+
+        <span class="cm">// ACT — kald metoden der skal testes</span>
+        <span class="tp">Map</span>&lt;<span class="tp">String</span>, <span class="tp">Rider</span>&gt; jerseys = riderService.<span class="fn">getJerseyWinners</span>();
+
+        <span class="cm">// ASSERT — verificer resultatet</span>
+        <span class="fn">assertEquals</span>(<span class="st">"Tadej Pogacar"</span>, jerseys.<span class="fn">get</span>(<span class="st">"yellow"</span>).<span class="fn">getName</span>());
+    }
+
+    <span class="an">@Test</span>
+    <span class="kw">void</span> <span class="fn">formattedTime_convertsSecondsCorrectly</span>() {
+        <span class="cm">// 14560 sekunder = 4 timer, 2 minutter, 40 sekunder</span>
+        <span class="fn">assertEquals</span>(<span class="st">"04:02:40"</span>, rider1.<span class="fn">getFormattedTime</span>());
+    }
+}
+      </pre>
+    </div>
+
+    <div class="speech">
+      <strong>Forventet spørgsmål — "Hvad gør @Mock og @InjectMocks?"</strong>
+      "@Mock opretter et falsk objekt der simulerer RiderRepository — ingen SQL, ingen database.
+      @InjectMocks fortæller Mockito at oprette en RiderService og injektere de mockede
+      dependencies automatisk. Det svarer til dependency injection, men med fake-objekter."
+    </div>
+
+    <div class="speech">
+      <strong>Forventet spørgsmål — "Hvad er Arrange-Act-Assert?"</strong>
+      "Det er et testmønster: Arrange sætter testdata og mock-adfærd op.
+      Act kalder den metode der testes. Assert verificerer at resultatet er korrekt.
+      Det gør tests læsbare og strukturerede."
+    </div>
+
+    <div class="speech">
+      <strong>Forventet spørgsmål — "Hvorfor ikke integrationstests?"</strong>
+      "Unit tests er hurtigere og isolerede — de tester kun min business logic.
+      Integrationstests ville kræve en rigtig database og en kørende applikation.
+      Med mere tid ville jeg have tilføjet @SpringBootTest tests, der tester hele
+      HTTP-laget fra controller til database."
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 14 — DTO'er
+  ══════════════════════════════════════ -->
+  <section id="dto">
+    <div class="section-header">
+      <div class="section-number">14</div>
+      <h2>DTO'er — Data Transfer Objects</h2>
+      <span class="time-tag">⏱ 27–28 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Jeg bruger ikke DTO'er eksplicit i projektet — mine entiteter returneres direkte fra API'et.
+      Det løste jeg med @JsonIgnoreProperties for at undgå circular reference.
+      Men en bedre løsning med mere tid ville have været DTO'er."
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">Hvad en RiderDTO ville se ud</div>
+      <pre>
+<span class="cm">// Entitet — indeholder JPA-annotationer, database-logik:</span>
+<span class="an">@Entity</span>
+<span class="kw">public class</span> <span class="tp">Rider</span> { <span class="cm">/* ... */</span> }
+
+<span class="cm">// DTO — kun det API'et behøver at eksponere:</span>
+<span class="kw">public class</span> <span class="tp">RiderDTO</span> {
+    <span class="kw">private</span> <span class="tp">Long</span>   id;
+    <span class="kw">private</span> <span class="tp">String</span> name;
+    <span class="kw">private int</span>    age;
+    <span class="kw">private</span> <span class="tp">String</span> teamName;       <span class="cm">// Kun teamets navn, ikke hele team-objektet</span>
+    <span class="kw">private</span> <span class="tp">String</span> formattedTime; <span class="cm">// Allerede konverteret til HH:MM:SS</span>
+    <span class="cm">// Ingen @ManyToOne, ingen cirkulære references</span>
+}
+
+<span class="cm">// Mapping i service:</span>
+<span class="kw">public</span> <span class="tp">RiderDTO</span> <span class="fn">toDTO</span>(<span class="tp">Rider</span> rider) {
+    <span class="tp">RiderDTO</span> dto = <span class="kw">new</span> <span class="tp">RiderDTO</span>();
+    dto.<span class="fn">setId</span>(rider.<span class="fn">getId</span>());
+    dto.<span class="fn">setName</span>(rider.<span class="fn">getName</span>());
+    dto.<span class="fn">setTeamName</span>(rider.<span class="fn">getTeam</span>().<span class="fn">getName</span>());
+    dto.<span class="fn">setFormattedTime</span>(rider.<span class="fn">getFormattedTime</span>());
+    <span class="kw">return</span> dto;
+}
+      </pre>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "DTO'er har tre fordele: de undgår circular references automatisk, de forhindrer
+      oversharing af intern data (f.eks. passwords eller interne ID'er), og de afkobler
+      API-kontrakten fra databasemodellen — så jeg kan ændre intern struktur uden at
+      bryde frontend."
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SEKTION 15 — AFSLUTNING
+  ══════════════════════════════════════ -->
+  <section id="afslutning">
+    <div class="section-header">
+      <div class="section-number">15</div>
+      <h2>Afslutning — Hvad ville jeg forbedre?</h2>
+      <span class="time-tag">⏱ 28–30 min</span>
+    </div>
+
+    <div class="speech">
+      <strong>Du siger:</strong>
+      "Samlet set er jeg tilfreds med at projektet dækker hele stacken — fra MySQL database
+      via JPA og Spring Boot REST API til JavaScript frontend med CRUD og DOM-manipulation.
+      Trøjeberegninger og holdstillinger fungerer med streams og korrekt JPA-sortering."
+    </div>
+
+    <div class="speech">
+      <strong>Hvad ville jeg forbedre med mere tid:</strong>
+      "Med mere tid ville jeg tilføje: DTO'er for at rense API-kontrakten, integrationstests
+      med @SpringBootTest der tester hele HTTP-laget, bedre fejlhåndtering på backend med
+      en global @ExceptionHandler, og paginering på rider-listen med Spring Data's Pageable."
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Krav</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Spring Boot + MySQL + JPA</td><td><span class="yes">✓ Implementeret</span></td></tr>
+        <tr><td>Team & Rider entiteter med relation</td><td><span class="yes">✓ Implementeret</span></td></tr>
+        <tr><td>REST API — CRUD for ryttere</td><td><span class="yes">✓ Implementeret</span></td></tr>
+        <tr><td>Filter ryttere på hold (query param)</td><td><span class="yes">✓ Implementeret</span></td></tr>
+        <tr><td>De 4 trøjevindere</td><td><span class="yes">✓ Implementeret</span></td></tr>
+        <tr><td>Holdkonkurrencen (top 5 pr. hold)</td><td><span class="yes">✓ Implementeret</span></td></tr>
+        <tr><td>Rytteroversigt sorteret efter tid</td><td><span class="yes">✓ Implementeret</span></td></tr>
+        <tr><td>JUnit tests med Mockito</td><td><span class="yes">✓ Implementeret</span></td></tr>
+        <tr><td>Frontend CRUD</td><td><span class="yes">✓ Implementeret (separat repo)</span></td></tr>
+        <tr><td>DTO'er</td><td><span class="no">✗ Ikke implementeret</span></td></tr>
+        <tr><td>Integrationstests</td><td><span class="no">✗ Ikke implementeret</span></td></tr>
+        <tr><td>Landekonkurrence</td><td><span class="no">✗ Ikke implementeret</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="warn">Slut med at sige det POSITIVT: "Projektet demonstrerer de centrale læringsmål — REST, JPA, asynkron JavaScript og test." Undgå at slutte med en undskyldning.</div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       HURTIGE SVAR — LYNGUIDE
+  ══════════════════════════════════════ -->
+  <section id="hjaelp" style="margin-top:20px;">
+    <div class="section-header">
+      <div class="section-number">?</div>
+      <h2>Hurtige svar — hvis du bliver spurgt om...</h2>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Spørgsmål</th><th>Kortsvaret</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Hvad er JPA?</td><td>Specifikation for ORM i Java. Hibernate implementerer den.</td></tr>
+        <tr><td>Hvad er Hibernate?</td><td>ORM-framework — mapper Java-klasser til SQL-tabeller automatisk.</td></tr>
+        <tr><td>Hvad er LAZY loading?</td><td>Data hentes kun fra DB når det tilgås, ikke ved første load.</td></tr>
+        <tr><td>Hvad er @CrossOrigin?</td><td>Tillader fetch fra en anden port/domæne (CORS-header).</td></tr>
+        <tr><td>Hvad er @PathVariable?</td><td>Henter en variabel ud af URL'en, f.eks. /riders/5 → id=5.</td></tr>
+        <tr><td>Hvad er @RequestParam?</td><td>Henter query parameter: /riders?teamId=1 → teamId=1.</td></tr>
+        <tr><td>Hvad er @RequestBody?</td><td>Deserialiserer JSON fra request body til Java-objekt.</td></tr>
+        <tr><td>Hvad er et Promise?</td><td>Objekt der repræsenterer en fremtidig asynkron værdi.</td></tr>
+        <tr><td>Hvad er async/await?</td><td>Syntaktisk sukker over Promises — kode ser synkron ud.</td></tr>
+        <tr><td>Hvad er XSS?</td><td>Angriber injekterer script via bruger-input. Brug textContent.</td></tr>
+        <tr><td>Hvad er @Mock?</td><td>Mockito opretter falsk objekt — ingen rigtig database.</td></tr>
+        <tr><td>Hvad er @InjectMocks?</td><td>Mockito injekterer mockene i klassen der testes.</td></tr>
+        <tr><td>Hvad er DDL-auto=update?</td><td>Hibernate ændrer database-schema til at matche entiteterne.</td></tr>
+        <tr><td>Hvad er mappedBy?</td><td>Fortæller JPA at den anden side ejer relationen i DB.</td></tr>
+        <tr><td>Hvad er en DTO?</td><td>Objekt der kun indeholder det API'et skal eksponere.</td></tr>
+        <tr><td>HTTP 204 vs 200?</td><td>204 = success, intet at returnere. 200 = success med body.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<!-- ── Active section highlighting ── -->
+<script>
+  const sections = document.querySelectorAll("section[id]");
+  const links    = document.querySelectorAll("#sidebar a");
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove("active"));
+        const active = document.querySelector(`#sidebar a[href="#${entry.target.id}"]`);
+        if (active) active.classList.add("active");
+      }
+    });
+  }, { rootMargin: "-30% 0px -60% 0px" });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
